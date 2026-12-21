@@ -27,17 +27,24 @@ jobs:
           - { install: irix,   target: irixn32 }
           - { install: macosx, target: macos11 }
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
-      # The key is the checksum file of the nightly release, thus the
-      # cache changes when the release changes.
+      # The key is made from the checksum files of the nightly releases:
+      # the compiler (clang-retro/toolchain) and the sysroots (each SDK
+      # repository in SYSROOTS.txt). Thus the cache changes when a release
+      # changes.
       - name: Get the release key
         id: key
         run: |
-          curl -fsSL https://github.com/clang-retro/dos-sdk/releases/download/nightly/SHA256SUMS -o sums
+          base=https://github.com/clang-retro
+          curl -fsSL "$base/toolchain/releases/download/nightly/SHA256SUMS" -o sums
+          curl -fsSL "$base/toolchain/releases/download/nightly/SYSROOTS.txt" -o index
+          for r in $(awk '{ print $2 }' index | sort -u); do
+            curl -fsSL "$base/$r/releases/download/nightly/SHA256SUMS" >> sums
+          done
           echo "sums=$(sha256sum sums | cut -c1-16)" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ~/.local/opt/clang-retro
           key: clang-retro-${{ matrix.install }}-${{ steps.key.outputs.sums }}
