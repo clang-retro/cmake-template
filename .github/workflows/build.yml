@@ -1,0 +1,53 @@
+# Build the template for a set of platforms, with the nightly clang-retro.
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { install: dos,    target: dos }
+          - { install: dos,    target: dos32 }
+          - { install: win16,  target: win31 }
+          - { install: win32,  target: win95 }
+          - { install: win32,  target: win10-x64 }
+          - { install: amiga,  target: amiga }
+          - { install: atari,  target: atari }
+          - { install: irix,   target: irixn32 }
+          - { install: macosx, target: macos11 }
+    steps:
+      - uses: actions/checkout@v5
+
+      # The key is the checksum file of the nightly release, thus the
+      # cache changes when the release changes.
+      - name: Get the release key
+        id: key
+        run: |
+          curl -fsSL https://github.com/clang-retro/dos-sdk/releases/download/nightly/SHA256SUMS -o sums
+          echo "sums=$(sha256sum sums | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.local/opt/clang-retro
+          key: clang-retro-${{ matrix.install }}-${{ steps.key.outputs.sums }}
+
+      - name: Install clang-retro
+        run: |
+          [ -x ~/.local/opt/clang-retro/bin/clang ] ||
+            curl -fsSL https://clang-retro.github.io/install.sh | sh -s -- ${{ matrix.install }}
+
+      - name: Build
+        run: |
+          cmake -B build -DCLANG_RETRO_TARGET=${{ matrix.target }}
+          cmake --build build
+          ls -l build/hello*
