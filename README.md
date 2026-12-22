@@ -4,8 +4,8 @@
 
 A blank CMake project for [clang-retro](https://clang-retro.github.io/).
 Tell it the platform, and it builds a program for that platform: MS-DOS,
-Windows 1.x to 11, AmigaOS, Atari ST, Mac OS X, AIX, IRIX, Solaris and
-more.
+Windows 1.x to 11, AmigaOS, Atari ST, Mac OS X, macOS 11 and later, AIX,
+IRIX, Solaris and more.
 
 ## Quick start
 
