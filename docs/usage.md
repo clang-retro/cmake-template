@@ -58,6 +58,20 @@ For a program with a window, use `add_executable(hello WIN32 ...)`. For
 a resource file, add `enable_language(RC)` after `project()`, and add the
 `.rc` file to the program.
 
+## macOS programs: the oldest release
+
+The `macos11` targets use the SDK of the newest macOS release. To set
+the oldest release that your program supports, set
+`CMAKE_OSX_DEPLOYMENT_TARGET` (default 11.0):
+
+    cmake -B build -DCLANG_RETRO_TARGET=macos11 -DCMAKE_OSX_DEPLOYMENT_TARGET=13.0
+
+The program then starts on macOS 13 and later. clang warns about each
+call to a function that is newer than 13.0, if the call is not in an
+`@available` (Objective-C) or `__builtin_available` (C) check. To make
+these warnings errors, add `-Werror=unguarded-availability-new` to
+`CLANG_RETRO_FLAGS`.
+
 ## Build in Docker
 
 The images `ghcr.io/clang-retro/INSTALL` have the compiler, the sysroot,
